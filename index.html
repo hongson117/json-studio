@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>JSON Playlist Studio — Tạo & Xuất File .json Nhanh</title>
+  <meta name="description" content="Công cụ tạo, chỉnh sửa và tải tệp danh sách .json (schemaVersion 2) ngay trên trình duyệt điện thoại & máy tính." />
+  <meta name="robots" content="noindex, nofollow" />
+  <style>
+    :root {
+      --bg: #080d16;
+      --card: #101928;
+      --card-2: #152236;
+      --border: #22344f;
+      --accent: #14b8a6;
+      --accent-hover: #0d9488;
+      --blue: #3b82f6;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+      --ok: #10b981;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top right, #112239 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      padding-bottom: 48px;
+    }
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 18px 16px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 20px;
+      background: rgba(16, 25, 40, 0.88);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      backdrop-filter: blur(10px);
+      margin-bottom: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #14b8a6, #2563eb);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 20px;
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(20, 184, 166, 0.28);
+      flex-shrink: 0;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+    }
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .lang-btn {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .steps-banner {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 700px) {
+      .steps-banner { grid-template-columns: 1fr; }
+    }
+    .step-pill {
+      background: rgba(21, 34, 54, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 13px;
+    }
+    .step-pill strong {
+      color: #5eead4;
+      display: block;
+      margin-bottom: 2px;
+      font-size: 13.5px;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 15px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .tab-btn.active {
+      background: rgba(20, 184, 166, 0.16);
+      color: #5eead4;
+      border-color: var(--accent);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .card h2 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .hint {
+      margin: 0 0 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    textarea, input[type="text"], select {
+      width: 100%;
+      background: #0a111d;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 13px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    textarea {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      min-height: 175px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+    textarea:focus, input[type="text"]:focus, select:focus {
+      border-color: var(--accent);
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 640px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+    .field label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 13px;
+    }
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.1s, opacity 0.15s, background 0.15s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: var(--accent);
+      color: #041311;
+    }
+    .btn-primary:hover { background: #2dd4bf; }
+    .btn-blue {
+      background: var(--blue);
+      color: #fff;
+    }
+    .btn-secondary {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.14);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+    .format-box {
+      background: #0b1322;
+      border: 1px dashed #2a4163;
+      border-radius: 10px;
+      padding: 11px 13px;
+      font-size: 12.5px;
+      color: #cbd5e1;
+      margin-bottom: 12px;
+    }
+    .format-box code {
+      color: #5eead4;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+    }
+    .channel-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-top: 12px;
+      max-height: 440px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .ch-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 13px;
+    }
+    .ch-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+      flex: 1;
+    }
+    .ch-thumb {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      background: #0a111d;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: #5eead4;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .ch-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .ch-meta {
+      min-width: 0;
+    }
+    .ch-title {
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ch-sub {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(20, 184, 166, 0.16);
+      color: #5eead4;
+      margin-right: 5px;
+    }
+    .badge.hls {
+      background: rgba(59, 130, 246, 0.18);
+      color: #93c5fd;
+    }
+    .badge.btih {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fcd34d;
+    }
+    .ch-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .icon-btn {
+      background: #0b1322;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .icon-btn:hover { color: #fff; border-color: #475569; }
+    .export-bar {
+      background: linear-gradient(135deg, rgba(20, 184, 166, 0.14), rgba(37, 99, 235, 0.14));
+      border: 1px solid rgba(20, 184, 166, 0.45);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+    .status-toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #5eead4;
+      border: 1px solid var(--accent);
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      z-index: 999;
+      display: none;
+    }
+    .hidden { display: none !important; }
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 22px;
+      padding: 0 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo-badge">J</div>
+        <div>
+          <h1 id="t-title">JSON Playlist Studio</h1>
+          <p id="t-sub">Tạo tệp .json chuẩn Schema v2 ngay trên trình duyệt — 100% xử lý cục bộ trên máy bạn</p>
+        </div>
+      </div>
+      <button class="lang-btn" id="langToggle" onclick="toggleLang()">🇬🇧 English</button>
+    </header>
+
+    <div class="steps-banner">
+      <div class="step-pill">
+        <strong id="t-s1-h">Bước 1 · Dán mã hoặc nhập kênh</strong>
+        <span id="t-s1-b">Dán danh sách tên kênh + mã 40 ký tự / link .m3u8 / file M3U hoặc JSON có sẵn.</span>
+      </div>
+      <div class="step-pill">
+        <strong id="t-s2-h">Bước 2 · Tải file .json hoặc Sao chép</strong>
+        <span id="t-s2-b">Bấm Tải file .json về máy (hoặc bấm Sao chép JSON để dán thẳng không cần tìm file).</span>
+      </div>
+      <div class="step-pill">
+        <strong id="t-s3-h">Bước 3 · Mở App → Nhập JSON</strong>
+        <span id="t-s3-b">Trên Điện thoại bấm "Dán nội dung JSON" / "Chọn file .json"; trên TV quét mã QR để bắn sang.</span>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tabBtnBulk" onclick="switchTab('bulk')">⚡ Dán nhanh nhiều kênh</button>
+      <button class="tab-btn" id="tabBtnSingle" onclick="switchTab('single')">➕ Thêm từng kênh</button>
+      <button class="tab-btn" id="tabBtnAi" onclick="switchTab('ai')">🤖 Lấy câu lệnh ChatGPT / Gemini</button>
+    </div>
+
+    <!-- TAB 1: BULK PASTE -->
+    <div class="card" id="tabBulk">
+      <h2 id="t-bulk-h">Dán nhanh danh sách thô, M3U hoặc JSON</h2>
+      <p class="hint" id="t-bulk-hint">Công cụ tự nhận diện mã luồng 40 ký tự hex, magnet btih, link .m3u8/.mp4 và tự gộp các kênh trùng tên thành nguồn dự phòng (1/2, 1/3...).</p>
+      <div class="format-box" id="t-bulk-examples">
+        <strong>Hỗ trợ mọi kiểu viết (mỗi kênh 1 dòng hoặc chuẩn #EXTINF M3U):</strong><br/>
+        • <code>Tên kênh | 1d0286bffbb4e277aa90fa8e27f8e7bcf291d8dd</code><br/>
+        • <code>Nhóm Tab | Tên kênh | https://example.com/live.m3u8 | https://.../logo.png</code><br/>
+        • Hoặc dán nguyên nội dung file <code>.m3u</code> / <code>.json</code> cũ vào ô dưới để gộp hoặc chỉnh sửa!
+      </div>
+
+      <div class="field" style="margin-bottom:10px;">
+        <label id="t-default-group-lbl" for="bulkDefaultGroup">Tên Nhóm mặc định (nếu dòng dán chưa ghi nhóm):</label>
+        <input type="text" id="bulkDefaultGroup" value="Kênh Của Tôi" placeholder="Ví dụ: Phim Mở, Thể Thao, Tin Tức..." />
+      </div>
+
+      <textarea id="bulkInput" placeholder="Dán danh sách kênh + mã luồng hoặc nội dung .m3u / .json vào đây..."></textarea>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="parseBulkInput(false)" id="t-btn-parse-add">⚡ Phân tích & Thêm vào danh sách</button>
+        <button class="btn btn-secondary" onclick="parseBulkInput(true)" id="t-btn-parse-replace">🔄 Thay thế danh sách bằng nội dung trên</button>
+        <label class="btn btn-secondary" style="cursor:pointer;">
+          📂 <span id="t-btn-load-file">Mở file .txt / .m3u / .json có sẵn</span>
+          <input type="file" accept=".json,.m3u,.m3u8,.txt,application/json,text/plain" style="display:none" onchange="loadLocalFile(event)" />
+        </label>
+        <button class="btn btn-secondary" onclick="loadSampleDemo()" id="t-btn-sample">🎬 Nạp thử mẫu Open Movie (CC-BY)</button>
+      </div>
+    </div>
+
+    <!-- TAB 2: SINGLE CHANNEL -->
+    <div class="card hidden" id="tabSingle">
+      <h2 id="t-single-h">Thêm từng kênh thủ công</h2>
+      <p class="hint" id="t-single-hint">Điền thông tin kênh rồi bấm Thêm. Nếu nhập trùng tên kênh đã có, mã mới sẽ tự động được ghép làm nguồn dự phòng.</p>
+      <div class="form-grid">
+        <div class="field">
+          <label id="t-f-name">Tên hiển thị kênh *</label>
+          <input type="text" id="fName" placeholder="Ví dụ: Big Buck Bunny HD" />
+        </div>
+        <div class="field">
+          <label id="t-f-group">Nhóm Tab (Danh mục)</label>
+          <input type="text" id="fGroup" value="Kênh Của Tôi" placeholder="Ví dụ: Open Movies" />
+        </div>
+        <div class="field" style="grid-column: 1 / -1;">
+          <label id="t-f-stream">Mã luồng 40 ký tự hex / magnet:?xt=urn:btih:... / Link https://...m3u8 *</label>
+          <input type="text" id="fStream" placeholder="Dán mã 40 ký tự hex hoặc đường dẫn https://...m3u8" />
+        </div>
+        <div class="field">
+          <label id="t-f-type">Loại nguồn (tự nhận diện hoặc chọn tay)</label>
+          <select id="fType">
+            <option value="auto">Tự động nhận diện (Khuyên dùng)</option>
+            <option value="id">P2P Content ID (40 ký tự hex)</option>
+            <option value="infohash">Magnet / Infohash (btih 40 ký tự hex)</option>
+            <option value="direct">Luồng trực tiếp HTTP/HLS (.m3u8 / .mp4)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label id="t-f-res">Chất lượng hiển thị</label>
+          <select id="fRes">
+            <option value="1080p FHD">1080p FHD (50 FPS)</option>
+            <option value="4K UHD">4K UHD (50 FPS)</option>
+            <option value="720p HD">720p HD</option>
+          </select>
+        </div>
+        <div class="field" style="grid-column: 1 / -1;">
+          <label id="t-f-logo">Link ảnh Logo (không bắt buộc — https://...png/jpg)</label>
+          <input type="text" id="fLogo" placeholder="https://..." />
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="addSingleChannel()" id="t-btn-add-one">➕ Thêm vào danh sách</button>
+      </div>
+    </div>
+
+    <!-- TAB 3: AI PROMPT -->
+    <div class="card hidden" id="tabAi">
+      <h2 id="t-ai-h">Câu lệnh mẫu cho ChatGPT / Gemini / Claude</h2>
+      <p class="hint" id="t-ai-hint">Nếu bạn có một đoạn tin nhắn lộn xộn nhiều chữ, hãy bấm sao chép câu lệnh dưới đây, dán vào ChatGPT hoặc Gemini kèm đoạn tin nhắn đó — sau đó dán kết quả ngược lại vào đây để tải file .json!</p>
+      <textarea id="aiPromptBox" readonly style="min-height:210px;"></textarea>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="copyAiPrompt()" id="t-btn-copy-prompt">📋 Sao chép câu lệnh AI</button>
+      </div>
+    </div>
+
+    <!-- CHANNEL LIST PREVIEW -->
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+        <div>
+          <h2 style="margin:0;"><span id="t-list-h">Danh sách kênh đã chuẩn bị</span> (<span id="channelCount">0</span>)</h2>
+          <p class="hint" style="margin:3px 0 0;" id="t-list-sub">Kiểm tra lại trước khi bấm Tải file .json hoặc Sao chép JSON bên dưới.</p>
+        </div>
+        <button class="btn btn-danger" onclick="clearAllChannels()" id="btnClearAll" style="padding:8px 13px;font-size:12.5px;">🗑️ Xóa hết</button>
+      </div>
+
+      <div id="channelList" class="channel-list"></div>
+    </div>
+
+    <!-- EXPORT / DOWNLOAD BAR -->
+    <div class="export-bar">
+      <h2 style="margin:0 0 6px;font-size:16.5px;" id="t-exp-h">Xuất & Nạp vào ứng dụng (Điện thoại, Tablet & Android TV)</h2>
+      <p class="hint" style="margin:0 0 12px;color:#cbd5e1;" id="t-exp-hint">
+        💡 <strong>Mẹo nhanh nhất trên điện thoại (kể cả khi mở từ Zalo):</strong> Bấm nút <strong>"📋 Sao chép JSON"</strong> bên dưới → mở ứng dụng <strong>Aces → Nhập JSON → Dán nội dung JSON (từ Clipboard)</strong> là xong ngay trong 2 giây, khỏi cần tìm file trong thư mục Tải về!
+      </p>
+
+      <div class="field" style="max-width:340px;margin-bottom:12px;">
+        <label id="t-fname-lbl" for="exportFileName">Tên tệp tải về:</label>
+        <input type="text" id="exportFileName" value="aces-playlist.json" />
+      </div>
+
+      <div class="btn-row" style="margin-top:0;">
+        <button class="btn btn-primary" onclick="downloadJsonFile()" id="t-btn-download">⬇️ Tải file .json về máy</button>
+        <button class="btn btn-blue" onclick="copyJsonOutput()" id="t-btn-copy-json">📋 Sao chép JSON (Dán thẳng vào App)</button>
+        <button class="btn btn-secondary" onclick="shareJsonFile()" id="btnShareFile">📤 Chia sẻ / Lưu tệp (Zalo / iOS / Android)</button>
+        <button class="btn btn-secondary" onclick="toggleRawPreview()" id="t-btn-preview">👁️ Xem mã JSON</button>
+      </div>
+
+      <div id="rawPreviewWrap" class="hidden" style="margin-top:14px;">
+        <textarea id="rawJsonOutput" readonly style="min-height:210px;"></textarea>
+      </div>
+    </div>
+
+    <footer id="t-footer">
+      Công cụ định dạng dữ liệu JSON chạy thuần trên trình duyệt (Client-Side) — Không tải lên máy chủ, không lưu trữ danh sách của người dùng. Người dùng tự chịu trách nhiệm về tính hợp pháp của các nguồn luồng do mình tự tạo.
+    </footer>
+  </div>
+
+  <div class="status-toast" id="toast"></div>
+
+  <script>
+    let lang = 'vi';
+    let channels = [];
+
+    const HEX40_EXACT = /^[0-9a-fA-F]{40}$/;
+    const HEX40_ANY = /(?:acestream:\/\/)?([0-9a-fA-F]{40})/i;
+    const BTIH_RE = /urn:btih:([0-9a-fA-F]{40})/i;
+    const HTTP_URL_RE = /(https?:\/\/[^\s"'<>|]+)/ig;
+
+    const I18N = {
+      vi: {
+        toggle: '🇬🇧 English',
+        title: 'JSON Playlist Studio',
+        sub: 'Tạo tệp .json chuẩn Schema v2 ngay trên trình duyệt — 100% xử lý cục bộ trên máy bạn',
+        s1h: 'Bước 1 · Dán mã hoặc nhập kênh',
+        s1b: 'Dán danh sách tên kênh + mã 40 ký tự / link .m3u8 / file M3U hoặc JSON có sẵn.',
+        s2h: 'Bước 2 · Tải file .json hoặc Sao chép',
+        s2b: 'Bấm Tải file .json về máy (hoặc bấm Sao chép JSON để dán thẳng không cần tìm file).',
+        s3h: 'Bước 3 · Mở App → Nhập JSON',
+        s3b: 'Trên Điện thoại bấm "Dán nội dung JSON" / "Chọn file .json"; trên TV quét mã QR để bắn sang.',
+        tabBulk: '⚡ Dán nhanh nhiều kênh',
+        tabSingle: '➕ Thêm từng kênh',
+        tabAi: '🤖 Lấy câu lệnh ChatGPT / Gemini',
+        bulkH: 'Dán nhanh danh sách thô, M3U hoặc JSON',
+        bulkHint: 'Công cụ tự nhận diện mã luồng 40 ký tự hex, magnet btih, link .m3u8/.mp4 và tự gộp các kênh trùng tên thành nguồn dự phòng (1/2, 1/3...).',
+        defGroupLbl: 'Tên Nhóm mặc định (nếu dòng dán chưa ghi nhóm):',
+        btnParseAdd: '⚡ Phân tích & Thêm vào danh sách',
+        btnParseReplace: '🔄 Thay thế danh sách bằng nội dung trên',
+        btnLoadFile: 'Mở file .txt / .m3u / .json có sẵn',
+        btnSample: '🎬 Nạp thử mẫu Open Movie (CC-BY)',
+        singleH: 'Thêm từng kênh thủ công',
+        singleHint: 'Điền thông tin kênh rồi bấm Thêm. Nếu nhập trùng tên kênh đã có, mã mới sẽ tự động được ghép làm nguồn dự phòng.',
+        btnAddOne: '➕ Thêm vào danh sách',
+        aiH: 'Câu lệnh mẫu cho ChatGPT / Gemini / Claude',
+        aiHint: 'Nếu bạn có một đoạn tin nhắn lộn xộn nhiều chữ, hãy bấm sao chép câu lệnh dưới đây, dán vào ChatGPT hoặc Gemini kèm đoạn tin nhắn đó — sau đó dán kết quả ngược lại vào tab Dán nhanh!',
+        btnCopyPrompt: '📋 Sao chép câu lệnh AI',
+        listH: 'Danh sách kênh đã chuẩn bị',
+        listSub: 'Kiểm tra lại trước khi bấm Tải file .json hoặc Sao chép JSON bên dưới.',
+        btnClear: '🗑️ Xóa hết',
+        expH: 'Xuất & Nạp vào ứng dụng (Điện thoại, Tablet & Android TV)',
+        expHint: '💡 <strong>Mẹo nhanh nhất trên điện thoại (kể cả khi mở từ Zalo):</strong> Bấm nút <strong>"📋 Sao chép JSON"</strong> bên dưới → mở ứng dụng <strong>Aces → Nhập JSON → Dán nội dung JSON (từ Clipboard)</strong> là xong ngay trong 2 giây, khỏi cần tìm file trong thư mục Tải về!',
+        fnameLbl: 'Tên tệp tải về:',
+        btnDownload: '⬇️ Tải file .json về máy',
+        btnCopyJson: '📋 Sao chép JSON (Dán thẳng vào App)',
+        btnShare: '📤 Chia sẻ / Lưu tệp (Zalo / iOS / Android)',
+        btnPreview: '👁️ Xem mã JSON',
+        emptyMsg: 'Chưa có kênh nào. Hãy dán danh sách ở khung trên hoặc bấm "🎬 Nạp thử mẫu Open Movie (CC-BY)".',
+        footer: 'Công cụ định dạng dữ liệu JSON chạy thuần trên trình duyệt (Client-Side) — Không tải lên máy chủ, không lưu trữ danh sách của người dùng. Người dùng tự chịu trách nhiệm về tính hợp pháp của các nguồn luồng do mình tự tạo.'
+      },
+      en: {
+        toggle: '🇻🇳 Tiếng Việt',
+        title: 'JSON Playlist Studio',
+        sub: 'Build & export Schema v2 .json playlists right in your browser — 100% client-side',
+        s1h: 'Step 1 · Paste streams or add channels',
+        s1b: 'Paste channel names + 40-hex IDs / .m3u8 URLs / M3U playlists or existing JSON.',
+        s2h: 'Step 2 · Download .json or Copy text',
+        s2b: 'Tap Download .json file (or Copy JSON to paste directly into the app clipboard).',
+        s3h: 'Step 3 · Open App → Import JSON',
+        s3b: 'On Phone tap "Paste JSON Text" / "Pick .json File"; on Android TV scan the QR code.',
+        tabBulk: '⚡ Smart Bulk Paste',
+        tabSingle: '➕ Add Single Channel',
+        tabAi: '🤖 Copy AI Prompt',
+        bulkH: 'Bulk Paste Raw Lines, M3U, or JSON',
+        bulkHint: 'Automatically detects 40-char hex IDs, magnet btih, .m3u8/.mp4 links, and merges duplicate channel names into backup streams (1/2, 1/3...).',
+        defGroupLbl: 'Default Group Tab (if not specified per line):',
+        btnParseAdd: '⚡ Parse & Append to List',
+        btnParseReplace: '🔄 Replace List with Above',
+        btnLoadFile: 'Open local .txt / .m3u / .json',
+        btnSample: '🎬 Load Open Movie Sample (CC-BY)',
+        singleH: 'Add Single Channel Manually',
+        singleHint: 'Enter channel details and tap Add. Duplicate channel names are automatically merged as backup streams.',
+        btnAddOne: '➕ Add to Playlist',
+        aiH: 'Ready-to-Use Prompt for ChatGPT / Gemini / Claude',
+        aiHint: 'Have unstructured text? Copy this prompt into ChatGPT or Gemini along with your raw links, then paste the output back here!',
+        btnCopyPrompt: '📋 Copy AI Prompt',
+        listH: 'Prepared Channels',
+        listSub: 'Review your channels below before downloading or copying the .json output.',
+        btnClear: '🗑️ Clear All',
+        expH: 'Export & Load into Aces (Phone, Tablet & Android TV)',
+        expHint: '💡 <strong>Fastest mobile tip:</strong> Tap <strong>"📋 Copy JSON"</strong> below → open <strong>Aces → Import JSON → Paste JSON Text (from Clipboard)</strong> in 2 seconds without hunting for downloaded files!',
+        fnameLbl: 'Output file name:',
+        btnDownload: '⬇️ Download .json File',
+        btnCopyJson: '📋 Copy JSON (Paste into App)',
+        btnShare: '📤 Share / Save File (Mobile)',
+        btnPreview: '👁️ Toggle Raw JSON',
+        emptyMsg: 'No channels yet. Paste your list above or tap "🎬 Load Open Movie Sample (CC-BY)".',
+        footer: '100% client-side JSON formatting utility — zero backend uploads or storage. Users are solely responsible for ensuring lawful authorization for all streams they import.'
+      }
+    };
+
+    function getAiPromptText() {
+      if (lang === 'en') {
+        return `Act as a JSON data formatter. Based on the raw list of channel names, stream IDs/links, and logo URLs I paste at the bottom, output ONLY 1 valid JSON object (no extra prose) strictly following schemaVersion 2 for the Aces media player:
+
+{
+  "app": "Aces",
+  "schemaVersion": 2,
+  "channels": [
+    {
+      "id": "unique_lowercase_channel_id",
+      "name": "Channel Display Name",
+      "group": "Category Tab Name",
+      "sourceType": "id",
+      "contentId": "40_hex_chars_if_p2p_content_id",
+      "infohash": "40_hex_chars_if_magnet_btih_infohash",
+      "directUrl": "https://...m3u8_if_direct_http_stream",
+      "backups": [],
+      "backupTypes": [],
+      "resolution": "1080p FHD",
+      "fps": "50 FPS",
+      "is4K": false,
+      "logo": ""
+    }
+  ]
+}
+
+Here is my raw stream list:
+[PASTE YOUR LIST HERE]`;
+      }
+      return `Hãy đóng vai chuyên gia xử lý dữ liệu JSON. Dựa trên danh sách kênh, mã luồng và logo tôi cung cấp ở cuối bài, hãy xuất ra DUY NHẤT 1 khối mã JSON hợp lệ (không giải thích thừa) theo đúng chuẩn schemaVersion 2 của ứng dụng Aces:
+
+{
+  "app": "Aces",
+  "schemaVersion": 2,
+  "channels": [
+    {
+      "id": "ma_kenh_khong_dau_duy_nhat",
+      "name": "Tên hiển thị của kênh",
+      "group": "Tên nhóm tab",
+      "sourceType": "id",
+      "contentId": "40_ky_tu_hex_neu_la_p2p_content_id",
+      "infohash": "40_ky_tu_hex_neu_la_magnet_btih_infohash",
+      "directUrl": "https://...m3u8_neu_la_luong_hls_truc_tiep",
+      "backups": [],
+      "backupTypes": [],
+      "resolution": "1080p FHD",
+      "fps": "50 FPS",
+      "is4K": false,
+      "logo": ""
+    }
+  ]
+}
+
+Danh sách nguồn thô của tôi như sau:
+[DÁN DANH SÁCH TÊN KÊNH VÀ MÃ LUỒNG VÀO ĐÂY]`;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3200);
+    }
+
+    function slugifyId(name, usedSet) {
+      let base = (name || 'channel')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd').replace(/Đ/g, 'd')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '_')
+        .replace(/^_+|_+$/g, '');
+      if (!base || !/^[a-z]/.test(base)) base = 'ch_' + (base || 'item');
+      base = base.slice(0, 54);
+      let candidate = base;
+      let idx = 2;
+      while (usedSet.has(candidate)) {
+        candidate = `${base}_${idx++}`;
+      }
+      usedSet.add(candidate);
+      return candidate;
+    }
+
+    function detectStreamToken(raw, forcedType) {
+      if (!raw) return null;
+      const s = raw.trim();
+      const btih = s.match(BTIH_RE);
+      if (btih) {
+        return { type: 'infohash', value: btih[1].toLowerCase() };
+      }
+      if (/^https?:\/\//i.test(s) && !/\.(png|jpg|jpeg|webp|gif|svg)(\?.*)?$/i.test(s)) {
+        return { type: 'direct', value: s };
+      }
+      const hexMatch = s.match(HEX40_ANY);
+      if (hexMatch) {
+        const t = forcedType === 'infohash' ? 'infohash' : 'id';
+        return { type: t, value: hexMatch[1].toLowerCase() };
+      }
+      return null;
+    }
+
+    function mergeOrPushChannel(entry) {
+      const normName = entry.name.trim().toLowerCase();
+      const normGroup = (entry.group || '').trim().toLowerCase();
+      const existing = channels.find(
+        c => c.name.trim().toLowerCase() === normName && (c.group || '').trim().toLowerCase() === normGroup
+      );
+
+      if (existing && entry.sourceType !== 'direct' && existing.sourceType !== 'direct') {
+        const primaryVal = existing.sourceType === 'infohash' ? existing.infohash : existing.contentId;
+        const incomingVal = entry.sourceType === 'infohash' ? entry.infohash : entry.contentId;
+        if (incomingVal && incomingVal !== primaryVal && !existing.backups.includes(incomingVal)) {
+          existing.backups.push(incomingVal);
+          existing.backupTypes.push(entry.sourceType);
+        }
+        if (Array.isArray(entry.backups)) {
+          entry.backups.forEach((b, idx) => {
+            if (b && b !== primaryVal && !existing.backups.includes(b)) {
+              existing.backups.push(b);
+              existing.backupTypes.push((entry.backupTypes && entry.backupTypes[idx]) || 'id');
+            }
+          });
+        }
+        if (!existing.logo && entry.logo) existing.logo = entry.logo;
+        return;
+      }
+      channels.push(entry);
+    }
+
+    function makeChannelEntry({ name, group, streamType, streamValue, logo, resolution, backups, backupTypes }) {
+      const cleanName = (name || '').trim() || 'Channel ' + (channels.length + 1);
+      const cleanGroup = (group || '').trim() || (document.getElementById('bulkDefaultGroup').value.trim() || 'Kênh Của Tôi');
+      const res = resolution || (/4k|uhd|2160/i.test(cleanName) ? '4K UHD' : '1080p FHD');
+      const is4K = /4k|uhd|2160/i.test(cleanName + ' ' + res);
+      return {
+        name: cleanName,
+        group: cleanGroup,
+        sourceType: streamType,
+        contentId: streamType === 'id' ? streamValue : '',
+        infohash: streamType === 'infohash' ? streamValue : '',
+        directUrl: streamType === 'direct' ? streamValue : '',
+        backups: backups || [],
+        backupTypes: backupTypes || [],
+        resolution: res,
+        fps: '50 FPS',
+        is4K,
+        logo: logo || ''
+      };
+    }
+
+    function tryParseExistingJson(text) {
+      let trimmed = text.trim();
+      const fence = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/i);
+      if (fence) trimmed = fence[1].trim();
+      if (!trimmed.startsWith('{') && !trimmed.startsWith('[')) return null;
+      try {
+        const parsed = JSON.parse(trimmed);
+        const arr = Array.isArray(parsed)
+          ? parsed
+          : (parsed.channels || parsed.items || parsed.list || null);
+        if (!Array.isArray(arr)) return null;
+        const out = [];
+        for (const item of arr) {
+          if (!item || typeof item !== 'object') continue;
+          const name = (item.name || item.title || item.label || '').toString().trim();
+          if (!name) continue;
+          let sType = (item.sourceType || '').toString().toLowerCase();
+          let cid = (item.contentId || item.content_id || item.cid || '').toString().trim().toLowerCase();
+          let ih = (item.infohash || item.info_hash || item.btih || '').toString().trim().toLowerCase();
+          let dUrl = (item.directUrl || item.direct_url || item.url || item.m3u8 || '').toString().trim();
+
+          if (!cid && HEX40_EXACT.test(dUrl)) { cid = dUrl.toLowerCase(); dUrl = ''; }
+          const det = detectStreamToken(dUrl);
+          if (det && det.type !== 'direct') {
+            if (det.type === 'infohash' && !ih) ih = det.value;
+            if (det.type === 'id' && !cid) cid = det.value;
+            dUrl = '';
+          }
+          if (sType === 'infohash' && ih) {
+            out.push(makeChannelEntry({
+              name, group: item.group || item.category, streamType: 'infohash', streamValue: ih,
+              logo: item.logo || '', resolution: item.resolution, backups: item.backups || [], backupTypes: item.backupTypes || []
+            }));
+          } else if (cid && HEX40_EXACT.test(cid)) {
+            out.push(makeChannelEntry({
+              name, group: item.group || item.category, streamType: 'id', streamValue: cid,
+              logo: item.logo || '', resolution: item.resolution, backups: item.backups || [], backupTypes: item.backupTypes || []
+            }));
+          } else if (/^https?:\/\//i.test(dUrl)) {
+            out.push(makeChannelEntry({
+              name, group: item.group || item.category, streamType: 'direct', streamValue: dUrl,
+              logo: item.logo || '', resolution: item.resolution
+            }));
+          }
+        }
+        return out;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function parseM3uOrLines(rawText) {
+      const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const out = [];
+      let pendingExtInf = null;
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        if (/^#EXTM3U/i.test(line)) continue;
+
+        if (/^#EXTINF/i.test(line)) {
+          const logoM = line.match(/tvg-logo="([^"]+)"/i);
+          const groupM = line.match(/group-title="([^"]+)"/i);
+          const commaIdx = line.lastIndexOf(',');
+          const title = commaIdx >= 0 ? line.slice(commaIdx + 1).trim() : 'Channel';
+          pendingExtInf = {
+            name: title,
+            group: groupM ? groupM[1].trim() : '',
+            logo: logoM ? logoM[1].trim() : ''
+          };
+          continue;
+        }
+        if (line.startsWith('#')) continue;
+
+        if (pendingExtInf) {
+          const stream = detectStreamToken(line);
+          if (stream) {
+            out.push(makeChannelEntry({
+              name: pendingExtInf.name,
+              group: pendingExtInf.group,
+              streamType: stream.type,
+              streamValue: stream.value,
+              logo: pendingExtInf.logo
+            }));
+            pendingExtInf = null;
+            continue;
+          }
+          pendingExtInf = null;
+        }
+
+        // Delimited or free-form single line: Group | Name | Stream | Logo OR Name | Stream
+        let logoUrl = '';
+        const urls = line.match(HTTP_URL_RE) || [];
+        for (const u of urls) {
+          if (/\.(png|jpg|jpeg|webp|gif|svg)(\?.*)?$/i.test(u) || /logo|icon|imgur|githubusercontent/i.test(u) && !/\.(m3u8|ts|mp4)/i.test(u)) {
+            logoUrl = u;
+          }
+        }
+
+        const parts = line.split(/\s*\|\s*|\t+/);
+        if (parts.length >= 2) {
+          let streamObj = null;
+          let streamPartIdx = -1;
+          for (let p = 0; p < parts.length; p++) {
+            const det = detectStreamToken(parts[p]);
+            if (det && parts[p] !== logoUrl) {
+              streamObj = det;
+              streamPartIdx = p;
+              break;
+            }
+          }
+          if (streamObj) {
+            const textParts = parts.filter((p, idx) => idx !== streamPartIdx && p !== logoUrl && !/^https?:\/\//i.test(p));
+            const group = textParts.length >= 2 ? textParts[0] : '';
+            const name = textParts.length >= 2 ? textParts[1] : (textParts[0] || `Channel ${out.length + 1}`);
+            out.push(makeChannelEntry({
+              name, group, streamType: streamObj.type, streamValue: streamObj.value, logo: logoUrl
+            }));
+            continue;
+          }
+        }
+
+        // Free-form line containing a stream token + channel name
+        const det = detectStreamToken(line);
+        if (det) {
+          let cleaned = line
+            .replace(BTIH_RE, '')
+            .replace(/magnet:\?[^\s|]+/ig, '')
+            .replace(/acestream:\/\/[0-9a-fA-F]{40}/ig, '')
+            .replace(/[0-9a-fA-F]{40}/g, '');
+          if (logoUrl) cleaned = cleaned.replace(logoUrl, '');
+          if (det.type === 'direct') cleaned = cleaned.replace(det.value, '');
+          cleaned = cleaned.replace(/^[\s\-–—:|,]+|[\s\-–—:|,]+$/g, '').trim();
+          out.push(makeChannelEntry({
+            name: cleaned || `Channel ${out.length + 1}`,
+            group: '',
+            streamType: det.type,
+            streamValue: det.value,
+            logo: logoUrl
+          }));
+        }
+      }
+      return out;
+    }
+
+    function parseBulkInput(replaceAll) {
+      const raw = document.getElementById('bulkInput').value;
+      if (!raw.trim()) {
+        showToast(lang === 'vi' ? '⚠️ Ô nhập đang trống!' : '⚠️ Input box is empty!');
+        return;
+      }
+      const fromJson = tryParseExistingJson(raw);
+      const extracted = fromJson !== null ? fromJson : parseM3uOrLines(raw);
+
+      if (!extracted.length) {
+        showToast(lang === 'vi'
+          ? '⚠️ Không tìm thấy mã 40 ký tự hoặc link luồng hợp lệ!'
+          : '⚠️ No valid 40-hex stream IDs or stream URLs found!');
+        return;
+      }
+      if (replaceAll) channels = [];
+      extracted.forEach(mergeOrPushChannel);
+      renderAll();
+      showToast(lang === 'vi'
+        ? `✓ Đã xử lý ${extracted.length} luồng → Tổng ${channels.length} kênh!`
+        : `✓ Processed ${extracted.length} streams → ${channels.length} channels ready!`);
+    }
+
+    function loadLocalFile(ev) {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById('bulkInput').value = String(reader.result || '');
+        parseBulkInput(false);
+      };
+      reader.readAsText(file, 'UTF-8');
+      ev.target.value = '';
+    }
+
+    function loadSampleDemo() {
+      const samples = [
+        makeChannelEntry({
+          name: 'Big Buck Bunny HD (CC-BY 3.0 P2P)',
+          group: 'Open Movie CC-BY',
+          streamType: 'id',
+          streamValue: '1d0286bffbb4e277aa90fa8e27f8e7bcf291d8dd',
+          resolution: '720p HD'
+        }),
+        makeChannelEntry({
+          name: 'Big Buck Bunny 1080p (HLS Direct)',
+          group: 'Open Movie HLS',
+          streamType: 'direct',
+          streamValue: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8',
+          resolution: '1080p FHD'
+        })
+      ];
+      samples.forEach(mergeOrPushChannel);
+      renderAll();
+      showToast(lang === 'vi' ? '✓ Đã nạp 2 kênh mẫu Open Movie (CC-BY 3.0)!' : '✓ Loaded 2 CC-BY 3.0 sample channels!');
+    }
+
+    function addSingleChannel() {
+      const name = document.getElementById('fName').value.trim();
+      const group = document.getElementById('fGroup').value.trim() || 'Kênh Của Tôi';
+      const rawStream = document.getElementById('fStream').value.trim();
+      const forcedType = document.getElementById('fType').value;
+      const res = document.getElementById('fRes').value;
+      const logo = document.getElementById('fLogo').value.trim();
+
+      if (!name || !rawStream) {
+        showToast(lang === 'vi' ? '⚠️ Vui lòng nhập Tên kênh và Mã luồng / Link!' : '⚠️ Please enter Channel Name and Stream ID/URL!');
+        return;
+      }
+      let det = detectStreamToken(rawStream, forcedType === 'auto' ? null : forcedType);
+      if (!det && forcedType === 'direct' && /^https?:\/\//i.test(rawStream)) {
+        det = { type: 'direct', value: rawStream };
+      }
+      if (!det) {
+        showToast(lang === 'vi'
+          ? '⚠️ Mã luồng cần đủ 40 ký tự hex hoặc bắt đầu bằng http:// / https://'
+          : '⚠️ Stream must be a 40-char hex ID or start with http:// / https://');
+        return;
+      }
+      mergeOrPushChannel(makeChannelEntry({
+        name, group, streamType: det.type, streamValue: det.value, logo, resolution: res
+      }));
+      document.getElementById('fName').value = '';
+      document.getElementById('fStream').value = '';
+      document.getElementById('fLogo').value = '';
+      renderAll();
+      showToast(lang === 'vi' ? `✓ Đã thêm "${name}"!` : `✓ Added "${name}"!`);
+    }
+
+    function moveChannel(idx, dir) {
+      const target = idx + dir;
+      if (target < 0 || target >= channels.length) return;
+      const tmp = channels[idx];
+      channels[idx] = channels[target];
+      channels[target] = tmp;
+      renderAll();
+    }
+
+    function removeChannel(idx) {
+      channels.splice(idx, 1);
+      renderAll();
+    }
+
+    function clearAllChannels() {
+      if (!channels.length) return;
+      channels = [];
+      renderAll();
+      showToast(lang === 'vi' ? '🗑️ Đã xóa sạch danh sách.' : '🗑️ Cleared all channels.');
+    }
+
+    function buildExportObject() {
+      const usedIds = new Set();
+      const outChannels = channels.map(ch => {
+        const id = slugifyId(ch.name, usedIds);
+        const obj = {
+          id,
+          name: ch.name,
+          group: ch.group || 'Kênh Của Tôi',
+          sourceType: ch.sourceType
+        };
+        if (ch.sourceType === 'id') obj.contentId = ch.contentId;
+        if (ch.sourceType === 'infohash') obj.infohash = ch.infohash;
+        if (ch.sourceType === 'direct') obj.directUrl = ch.directUrl;
+        if (ch.backups && ch.backups.length > 0) {
+          obj.backups = ch.backups;
+          obj.backupTypes = ch.backupTypes;
+        }
+        obj.resolution = ch.resolution || '1080p FHD';
+        obj.fps = ch.fps || '50 FPS';
+        obj.is4K = Boolean(ch.is4K);
+        if (ch.logo) obj.logo = ch.logo;
+        return obj;
+      });
+      return {
+        app: 'Aces',
+        schemaVersion: 2,
+        channels: outChannels
+      };
+    }
+
+    function getSerializedJson() {
+      return JSON.stringify(buildExportObject(), null, 2);
+    }
+
+    function renderAll() {
+      const t = I18N[lang];
+      document.getElementById('channelCount').textContent = String(channels.length);
+      const listEl = document.getElementById('channelList');
+      listEl.innerHTML = '';
+
+      if (!channels.length) {
+        const empty = document.createElement('div');
+        empty.style.cssText = 'padding:18px;text-align:center;color:var(--muted);font-size:13.5px;border:1px dashed var(--border);border-radius:10px;';
+        empty.textContent = t.emptyMsg;
+        listEl.appendChild(empty);
+      } else {
+        channels.forEach((ch, idx) => {
+          const row = document.createElement('div');
+          row.className = 'ch-item';
+
+          const initials = ch.name.trim().slice(0, 2).toUpperCase();
+          const thumbHtml = ch.logo
+            ? `<img src="${escapeAttr(ch.logo)}" alt="" onerror="this.remove();this.parentNode.textContent='${escapeHtml(initials)}'"/>`
+            : escapeHtml(initials);
+
+          const typeBadge = ch.sourceType === 'direct'
+            ? '<span class="badge hls">HLS / HTTP</span>'
+            : (ch.sourceType === 'infohash'
+              ? '<span class="badge btih">MAGNET BTIH</span>'
+              : '<span class="badge">P2P ID</span>');
+
+          const totalSrc = 1 + (ch.backups ? ch.backups.length : 0);
+          const srcInfo = ch.sourceType === 'direct'
+            ? ch.directUrl
+            : ((ch.sourceType === 'infohash' ? ch.infohash : ch.contentId) + (totalSrc > 1 ? ` (+${totalSrc - 1} backup)` : ''));
+
+          row.innerHTML = `
+            <div class="ch-left">
+              <div class="ch-thumb">${thumbHtml}</div>
+              <div class="ch-meta">
+                <div class="ch-title">${escapeHtml(ch.name)}</div>
+                <div class="ch-sub">${typeBadge}<span>${escapeHtml(ch.group)}</span> · <code>${escapeHtml(srcInfo)}</code></div>
+              </div>
+            </div>
+            <div class="ch-actions">
+              <button class="icon-btn" title="Up" onclick="moveChannel(${idx}, -1)">↑</button>
+              <button class="icon-btn" title="Down" onclick="moveChannel(${idx}, 1)">↓</button>
+              <button class="icon-btn" title="Delete" onclick="removeChannel(${idx})" style="color:#fca5a5;">✕</button>
+            </div>
+          `;
+          listEl.appendChild(row);
+        });
+      }
+
+      document.getElementById('rawJsonOutput').value = getSerializedJson();
+    }
+
+    function escapeHtml(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function escapeAttr(s) { return escapeHtml(s); }
+
+    function safeFileName() {
+      let name = (document.getElementById('exportFileName').value || 'aces-playlist.json').trim();
+      if (!name.toLowerCase().endsWith('.json')) name += '.json';
+      return name;
+    }
+
+    function downloadJsonFile() {
+      if (!channels.length) {
+        showToast(lang === 'vi' ? '⚠️ Hãy thêm ít nhất 1 kênh trước khi tải!' : '⚠️ Add at least 1 channel before downloading!');
+        return;
+      }
+      const jsonStr = getSerializedJson();
+      const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = safeFileName();
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, 400);
+      showToast(lang === 'vi' ? `⬇️ Đã tải tệp ${safeFileName()}!` : `⬇️ Downloaded ${safeFileName()}!`);
+    }
+
+    async function shareJsonFile() {
+      if (!channels.length) {
+        showToast(lang === 'vi' ? '⚠️ Hãy thêm ít nhất 1 kênh trước!' : '⚠️ Add at least 1 channel first!');
+        return;
+      }
+      const jsonStr = getSerializedJson();
+      const fname = safeFileName();
+      try {
+        const file = new File([jsonStr], fname, { type: 'application/json' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: fname });
+          return;
+        }
+      } catch (_) {}
+      downloadJsonFile();
+    }
+
+    async function copyJsonOutput() {
+      if (!channels.length) {
+        showToast(lang === 'vi' ? '⚠️ Hãy thêm ít nhất 1 kênh trước khi sao chép!' : '⚠️ Add at least 1 channel first!');
+        return;
+      }
+      const jsonStr = getSerializedJson();
+      try {
+        await navigator.clipboard.writeText(jsonStr);
+      } catch (_) {
+        const box = document.getElementById('rawJsonOutput');
+        document.getElementById('rawPreviewWrap').classList.remove('hidden');
+        box.select();
+        document.execCommand('copy');
+      }
+      showToast(lang === 'vi'
+        ? '📋 Đã sao chép JSON! Mở app Aces → Nhập JSON → Dán nội dung JSON là xong!'
+        : '📋 Copied JSON! Open Aces → Import JSON → Paste JSON Text!');
+    }
+
+    async function copyAiPrompt() {
+      const txt = document.getElementById('aiPromptBox').value;
+      try {
+        await navigator.clipboard.writeText(txt);
+      } catch (_) {
+        const box = document.getElementById('aiPromptBox');
+        box.select();
+        document.execCommand('copy');
+      }
+      showToast(lang === 'vi' ? '📋 Đã sao chép câu lệnh AI!' : '📋 Copied AI Prompt!');
+    }
+
+    function toggleRawPreview() {
+      document.getElementById('rawPreviewWrap').classList.toggle('hidden');
+    }
+
+    function switchTab(which) {
+      document.getElementById('tabBulk').classList.toggle('hidden', which !== 'bulk');
+      document.getElementById('tabSingle').classList.toggle('hidden', which !== 'single');
+      document.getElementById('tabAi').classList.toggle('hidden', which !== 'ai');
+      document.getElementById('tabBtnBulk').classList.toggle('active', which === 'bulk');
+      document.getElementById('tabBtnSingle').classList.toggle('active', which === 'single');
+      document.getElementById('tabBtnAi').classList.toggle('active', which === 'ai');
+    }
+
+    function applyLang() {
+      const t = I18N[lang];
+      document.getElementById('langToggle').textContent = t.toggle;
+      document.getElementById('t-title').textContent = t.title;
+      document.getElementById('t-sub').textContent = t.sub;
+      document.getElementById('t-s1-h').textContent = t.s1h;
+      document.getElementById('t-s1-b').textContent = t.s1b;
+      document.getElementById('t-s2-h').textContent = t.s2h;
+      document.getElementById('t-s2-b').textContent = t.s2b;
+      document.getElementById('t-s3-h').textContent = t.s3h;
+      document.getElementById('t-s3-b').textContent = t.s3b;
+      document.getElementById('tabBtnBulk').textContent = t.tabBulk;
+      document.getElementById('tabBtnSingle').textContent = t.tabSingle;
+      document.getElementById('tabBtnAi').textContent = t.tabAi;
+      document.getElementById('t-bulk-h').textContent = t.bulkH;
+      document.getElementById('t-bulk-hint').textContent = t.bulkHint;
+      document.getElementById('t-default-group-lbl').textContent = t.defGroupLbl;
+      document.getElementById('t-btn-parse-add').textContent = t.btnParseAdd;
+      document.getElementById('t-btn-parse-replace').textContent = t.btnParseReplace;
+      document.getElementById('t-btn-load-file').textContent = t.btnLoadFile;
+      document.getElementById('t-btn-sample').textContent = t.btnSample;
+      document.getElementById('t-single-h').textContent = t.singleH;
+      document.getElementById('t-single-hint').textContent = t.singleHint;
+      document.getElementById('t-btn-add-one').textContent = t.btnAddOne;
+      document.getElementById('t-ai-h').textContent = t.aiH;
+      document.getElementById('t-ai-hint').textContent = t.aiHint;
+      document.getElementById('t-btn-copy-prompt').textContent = t.btnCopyPrompt;
+      document.getElementById('t-list-h').textContent = t.listH;
+      document.getElementById('t-list-sub').textContent = t.listSub;
+      document.getElementById('btnClearAll').textContent = t.btnClear;
+      document.getElementById('t-exp-h').textContent = t.expH;
+      document.getElementById('t-exp-hint').innerHTML = t.expHint;
+      document.getElementById('t-fname-lbl').textContent = t.fnameLbl;
+      document.getElementById('t-btn-download').textContent = t.btnDownload;
+      document.getElementById('t-btn-copy-json').textContent = t.btnCopyJson;
+      document.getElementById('btnShareFile').textContent = t.btnShare;
+      document.getElementById('t-btn-preview').textContent = t.btnPreview;
+      document.getElementById('t-footer').textContent = t.footer;
+      document.getElementById('aiPromptBox').value = getAiPromptText();
+      renderAll();
+    }
+
+    function toggleLang() {
+      lang = lang === 'vi' ? 'en' : 'vi';
+      applyLang();
+    }
+
+    applyLang();
+  </script>
+</body>
+</html>
